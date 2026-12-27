@@ -1,0 +1,458 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,top=2.1cm,bottom=2.2cm,left=1.8cm,right=1.8cm,columnsep=0.75cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[font=small,labelfont=bf,skip=5pt]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Winter without Yamal: storage risk and refill costs as the European Union bans Russian gas},
+  pdfauthor={Pranav Varshan Mohanraj Jothimani}}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 2pt}{3pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1.5em}
+% reference list: hanging indent, left aligned
+\setlength{\bibhang}{1.2em}
+\setlength{\bibsep}{3.5pt plus 1pt}
+\newcommand{\eur}{\texteuro}
+\newcommand{\accessed}{(Accessed:~27~December 2026)}
+\urlstyle{same}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Winter without Yamal: storage risk and refill costs\\[3pt] as the European Union bans Russian gas\par}
+\vspace{10pt}
+{\large Pranav Varshan Mohanraj Jothimani}\\[3pt]
+{\small Independent Researcher, United Kingdom\\
+\href{mailto:pranavvarshanmj@gmail.com}{pranavvarshanmj@gmail.com} \quad ORCID: \href{https://orcid.org/0009-0009-7650-7493}{0009-0009-7650-7493}\\[3pt]
+Preprint, 27 December 2026}
+\end{center}
+\vspace{4pt}
+\begin{center}
+\begin{minipage}{0.92\textwidth}
+\small
+\textbf{Abstract.} On 1 January 2027 the European Union (EU) stops importing Russian liquefied natural gas (LNG) under long-term contracts. The last Russian pipeline contracts must end by 1 November 2027. The first ban arrives in mid-winter, with gas storage only 54.8\% full. This paper asks how much the ban changes the odds of a very low stock in spring, and how full storage should be before the winter after that. I fit a weather and demand model to Eurostat data for 2015--2025, draw on 41 past winters, and simulate EU storage to 31 March 2027. I then solve a stochastic programme for the 2027 refill and the winter of 2027/28. Storage ends March 2027 at a median of 26\%. The ban raises the chance of ending below 20\% from 20\% to 28\% if half of the lost cargoes are recovered, and to 37\% if none are. A normal swing in the weather moves storage two and a half times as far as the ban does when half is recovered. Saving 2.3--4.7\% of first-quarter demand would cancel the ban's effect. The cheapest fill for 1 October 2027 averages 66\%, well short of the 90\% legal target. Holding to 75\% costs about \eur2.4 billion more and cuts the chance of a very low finish in March 2028 from 52\% to 27\%. The effect on prices is much less certain, because it depends on how fast LNG supply responds.
+
+\vspace{5pt}
+\textbf{Keywords:} energy security; natural gas; LNG; sanctions; gas storage; stochastic programming; European Union
+
+\textbf{JEL codes:} C61, F51, Q41, Q48
+\end{minipage}
+\end{center}
+\vspace{12pt}
+}]
+
+\section{Introduction}
+
+The EU is about to close one of its two remaining doors to Russian gas. Regulation (EU) 2026/261 bans Russian LNG under long-term contracts from 1 January 2027. Pipeline gas under long-term contracts follows on 30 September 2027, or on 1 November in countries at risk of missing their storage target \citep{eu2026}. Short-term contracts have already ended.
+
+The timing is hard. Eurostat records no LNG from Qatar after March 2026, and total EU LNG imports in the middle two quarters of the year were 16\% below those of 2025 \citep{eurostat2026b}. Flows through the Strait of Hormuz had recovered only in part by December \citep{ecb2026}. EU storage held 620~TWh on 25 December, 54.8\% of capacity \citep{gie2026}. A supplier is being removed at the point in the year when gas is needed most.
+
+Whether this is dangerous is usually argued with scenarios. Scenarios show what could happen, but they do not say how likely it is, and they do not show how much of the danger comes from the ban and how much was there already. I try to separate the two by asking three questions:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+\item How much Russian gas does the EU still buy, and by which route?
+\item How far does the LNG ban change the probability of a very low stock on 31 March 2027?
+\item With the pipeline ban to follow, how full should storage be on 1 October 2027, and what does the legal filling target cost?
+\end{enumerate}
+
+The paper makes two contributions. It puts probabilities on the end-of-winter stock from the actual position in late December 2026, using a demand model that can be checked against past years. It also treats the 2027 refill as a decision made before the next winter's weather is known, which is the position that governments and suppliers will really be in. All data and code are supplied with the paper.
+
+\section{Background and related work}
+
+\subsection{What energy security means here}
+
+A common way to describe energy security is through four As: availability, accessibility, affordability and acceptability \citep{kruyt2009}. \citet{cherp2014} argue that this list leaves out the basic questions of security for whom, for which values, and from what threats. They prefer to define energy security as the low vulnerability of vital energy systems. I follow them in the modelling. The vital system is the EU gas balance, and the threats are cold weather, scarce LNG and the loss of Russian supply. The four As return in Section~\ref{sec:discussion}, where they help to sort out what the results do and do not cover. Earlier work measured the EU's exposure with indices that combine import concentration, political risk and transit risk \citep{lecoq2009}. Such indices rank countries well, but they do not show what happens to a storage tank in February.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_exposure.pdf}
+\caption{Russian gas has not disappeared, and demand still follows the weather. (a) EU27 imports recorded as Russian, January 2021 to October 2026. The file has no Russian figure for March 2024 and no pipeline figure for October 2025; both are gaps in reporting. (b) Daily gas use against heating degree days, one point per month, with a fitted line for each period. Source: author's calculations from \citet{eurostat2026a,eurostat2026b,eurostat2026d}.}
+\label{fig:exposure}
+\end{figure*}
+
+\subsection{Models of a Europe without Russian gas}
+
+Large market models have been used on this problem for a decade. \citet{richter2015} simulated Russian export stops and found most member states able to cope, with some in the east very vulnerable. After the invasion of 2022, \citet{zhou2023} used daily flow data to show that the EU could in theory replace a sudden loss of Russian gas, provided that countries shared what they had. The crisis then gave a real test. LNG replaced much of the lost pipeline gas \citep{emiliozzi2025}, and German consumption in the second half of 2022 fell 23\% below its temperature-adjusted baseline \citep{ruhnau2023}.
+
+Recent studies of the full phase-out are fairly reassuring. \citet{barner2025} find that even with no Russian gas at all, EU prices stay less than 10\% above a return to pre-war trade. \citet{chyong2026} find that allowing Russian LNG back would lower average EU prices by about 1--4\% in a normal year. \citet{toth2027} put the cost of a gradual phase-out at about 1\% of EU gas purchases under 2028 conditions, and they find that the state of the world market matters far more than the ban. These models compare cases. \citet{barner2025} say openly that a model of this kind cannot capture short shocks such as extreme weather. That is the gap I try to fill.
+
+\subsection{Storage and uncertainty}
+
+A smaller strand puts uncertainty inside the model. \citet{egging2016} showed that LNG capacity can act as a hedge against the loss of pipeline supply. \citet{fodstad2016} planned European gas pipelines under uncertain demand and found that the stochastic plan was barely cheaper than the deterministic one, although it chose different pipelines. On storage, \citet{fernandez2023} studied the EU's 90\% filling rule under many combinations of assumptions. In a tight market the rule lowered consumers' gas bills by up to 17\% on average, while in a loose market it helped in only about 60\% of cases. \citet{abdelkawy2026} link low storage since 2022 to a faster move into LNG across eight importing countries. I add a starting point in the middle of a real winter, a demand model with a tested error, and a second winter in which storage has to be chosen before the weather is known.
+
+\section{Data and the remaining exposure}\label{sec:data}
+
+\subsection{Sources}
+
+Monthly consumption, production, trade and stock changes for the EU27 come from Eurostat \citep{eurostat2026a}, as do imports by partner \citep{eurostat2026b,eurostat2026c} and heating degree days since 1985 \citep{eurostat2026d}. I read the series from the Eurostat interface on 27 December 2026 and checked them in two ways. The monthly degree days add up to the published annual totals, and the monthly gas balance closes to within 0.4\% of consumption. Storage levels come from Gas Infrastructure Europe \citep{gie2026}, and price assumptions from the European Central Bank \citep{ecb2026}. The related work is limited to peer-reviewed studies, and every input is an official figure, a published dataset or an assumption that I state as my own. Table~\ref{tab:inputs} lists them. All energy is in TWh at gross calorific value.
+
+\subsection{What is left}
+
+Eurostat's annual file puts Russian gas at 1,641~TWh in 2021 and 415~TWh in 2024. The mix also changed. Pipeline gas fell from 1,511 to 193~TWh, while Russian LNG rose from 130 to 223~TWh \citep{eurostat2026c}. The two routes are now of similar size. Pipeline gas recorded as Russian came to 188~TWh in the year to October 2026 \citep{eurostat2026b}. With LNG at its 2024 level, that makes about 411~TWh, or 11\% of EU gas use in 2025.
+
+\begin{table*}[t]
+\centering\small
+\caption{Main inputs. TWh per quarter unless stated.}
+\label{tab:inputs}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+Input & Value & Basis \\
+\midrule
+Working gas capacity & 1,132~TWh & \citet{gie2026} \\
+Stock on 1 January 2027 & 595~TWh (52.5\%) & 25 December stock less six days at December's mean rate \citep{gie2026} \\
+Russian LNG, $R$ & 55.7 & Annual figure for 2024 \citep{eurostat2026c} \\
+Russian pipeline gas, $G$ & 47.0 & Year to October 2026 \citep{eurostat2026b} \\
+Share of Russian LNG lost, $\lambda$ & 0.5 winter, 0.1 summer & Own assumption, tested from 0 to 1 \\
+Other net supply, $N$ & 434, 471, 459, 449 (Q1--Q4) & Production and non-Russian net pipeline imports, 2025--2026 \citep{eurostat2026a} \\
+First-quarter LNG, $A$ & 369, 430, 491 & 0.90, 1.05 and 1.20 times the 409~TWh of Q1 2026; own assumption \\
+Price path, $F$ & \eur78.5, 71.4, 64.3, 57.2, 50.1/MWh & Q1 2027 to Q1 2028, straight line through the annual means of \eur67.8 for 2027 and \eur39.4 for 2028 \citep{ecb2026} \\
+Value of gas in 2028 & \eur39.4/MWh & \citet{ecb2026} \\
+LNG supply elasticity, $\varepsilon$ & 0.5 (0.2 to 1.0) & See Section~\ref{sec:programme} \\
+Saving elasticity, $\eta$ & 0.10 (0.05 to 0.20) & See Section~\ref{sec:demand} \\
+Injection limit & 363 & Fastest quarterly fill on record, summer 2022 \citep{eurostat2026a} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+I use the annual figure for LNG because the monthly file is losing sight of this gas. For 2024 the monthly file shows only 158~TWh of Russian LNG, against 223~TWh in the annual one. In October 2026 it shows 2.1~TWh, down from 15 to 19~TWh a month in the spring. Some of that fall may be real, since short-term contracts were banned in April. But since July 2025 the same file has also held about 19~TWh a month of LNG with no stated origin, and 27~TWh in October 2026. Until the annual figures arrive, nobody can say from these statistics how much of it was Russian. Section~\ref{sec:sens} tests the lower monthly figure.
+
+\section{Method}
+
+\subsection{Demand}\label{sec:demand}
+
+Gas use $C_m$ in month $m$ with $d_m$ days depends on heating degree days $H_m$, the calendar month, and whether the month falls after the crisis ($P_m=1$ from September 2022):
+\begin{equation}
+\frac{C_m}{d_m} = \mu_{k(m)} + \gamma P_m + (\beta_0 + \beta_1 P_m)\frac{H_m}{d_m} + e_m .
+\label{eq:demand}
+\end{equation}
+Here $\mu_{k(m)}$ is a separate intercept for each calendar month. I estimate (\ref{eq:demand}) by least squares on January 2015 to December 2025 and leave out July 2021 to December 2022, when prices and policy were changing too fast for a stable relation. That leaves 114 months. The standard errors are robust to autocorrelation.
+
+For quarter $q$ this gives a simple rule, $D_q(h) = (1-\delta)\,[a_q + \beta(\bar H_q + h)]$, with $\beta=\beta_0+\beta_1$. The winters of the 1980s would be too cold a guide to 2027, so I remove the linear trend from each quarter's degree days. $\bar H_q$ is the trend level in 2027 and $h$ is a past year's distance from the trend.
+
+The factor $\delta$ allows for prices, which are far above their 2023--2025 level. In the third quarter of 2026, when heating hardly matters, consumption was 5.4\% below its 2023--2025 mean. I set $\delta=5\%$. The gas price rose from an average of \eur36 per MWh in 2025 to \eur59 in 2026 \citep{ecb2026}. Set against that rise, the fall in use implies a price elasticity of roughly $-0.1$, which I also use for further savings. It is a crude figure, but a low one is in line with the wider evidence that energy demand is price inelastic \citep{labandeira2017}.
+
+\subsection{Storage at the end of this winter}
+
+The stock on 31 March 2027 is the opening stock plus supply less demand:
+\begin{equation}
+S_1 = S_0 + N_1 + G + A_r - \lambda R - D_1(h) + u .
+\label{eq:stock}
+\end{equation}
+I draw $h$ from the 41 first quarters of 1985--2025. LNG arrivals $A_r$ take one of three states with equal probability: 10\% below the first quarter of 2026, 5\% above it, and 20\% above it. The middle state continues the recent trend, since first-quarter imports grew by about 5\% a year from 2022 to 2026. The outer states are wider than any yearly change in that period. The last term $u$ combines the demand model's forecast error (standard deviation 65~TWh, from Section~\ref{sec:check}) and an allowance of 20~TWh for other supply.
+
+The share $\lambda$ decides how much the ban really removes. A cargo barred from the EU can go to Asia and free another cargo for Europe, so not every lost tonne is a loss. The limit is ships. In winter the Arctic route from Yamal needs ice-class carriers, and a longer voyage ties each of them up for more days. No official figure exists for how many cargoes will be recovered. I take the midpoint, $\lambda=0.5$, as the central case and show $\lambda=0$ (no ban) and $\lambda=1$ (nothing recovered) on either side.
+
+\subsection{The refill as a stochastic programme}\label{sec:programme}
+
+From April 2027 storage has to be filled before anyone knows the next winter. I model this as a two-stage stochastic linear programme, an approach that goes back to \citet{dantzig1955}. There is one problem for each possible state $n$ on 1 April, defined by the stock $S_{1n}$ and the LNG state $r$. In the first stage the planner buys LNG and pays for savings in quarters $t=2,3$. In the second stage the winter $\omega$ is revealed, and purchases, savings and withdrawals adjust in quarters $t=4,5$ (October 2027 to March 2028). The planner minimises
+\begin{multline}
+\sum_{t=2}^{3}\bigl[c^L_t(x_{tn})+c^V_t(s_{tn})\bigr]
++\mathbb{E}_{\omega}\Bigl\{\sum_{t=4}^{5}\bigl[c^L_t(x_{t\omega})\\
++c^V_t(s_{t\omega})+\phi z_{t\omega}\bigr]-W(S_{5\omega})\Bigr\}
+\end{multline}
+subject to the stock balance in every quarter,
+\begin{multline}
+S_t = S_{t-1} + N_t + G_t + A_{rt}(1+x_t) - \lambda_t R \\
+- D_t + s_t + z_t + u_t ,
+\end{multline}
+with $10\%\le S_t\le100\%$ of capacity and the injection limit in Table~\ref{tab:inputs}. The error $u_t$ is drawn as in (\ref{eq:stock}) for the two winter quarters and is zero in summer. $G_t$ is zero from October 2027 under the law. Shortage $z$ costs $\phi=$~\eur500/MWh. LNG volumes move along a supply curve whose marginal price is
+\begin{equation}
+p_t(x)=\kappa F_t\,(1+x/\varepsilon).
+\label{eq:price}
+\end{equation}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_end_of_winter.pdf}
+\caption{The ban shifts the odds, but it does not create the risk. (a) Distribution of EU storage on 31 March 2027 from 200,000 draws. (b) Chance of ending below 20\% in each LNG state, for no ban, half of the lost LNG recovered, and none recovered.}
+\label{fig:winter}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\caption{EU gas storage on 31 March 2027 (\% of capacity) and the probability of low outcomes.}
+\label{tab:march}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& Median & 5th to 95th percentile & Below 30\% & Below 20\% & Below 10\% \\
+\midrule
+No ban & 28.2 & 11.7 to 43.7 & 57\% & 20\% & 3\% \\
+Ban, half recovered (central) & 25.8 & 9.2 to 41.3 & 67\% & 28\% & 6\% \\
+\quad tight LNG & 20.5 & 5.4 to 34.0 & 87\% & 48\% & 13\% \\
+\quad middle LNG & 25.9 & 10.9 to 39.5 & 69\% & 26\% & 4\% \\
+\quad ample LNG & 31.2 & 16.3 to 44.8 & 44\% & 11\% & 1\% \\
+Ban, none recovered & 23.3 & 6.8 to 38.8 & 76\% & 37\% & 9\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The elasticity $\varepsilon$ is the parameter that matters most and is known least. Between 2021 and 2022 EU LNG imports rose from 822 to 1,393~TWh \citep{eurostat2026c} while the European gas price went from \$15.9 to \$37.5 per MMBtu \citep{imf2026}, an arc elasticity of about 0.6. That year mixes supply and demand, and world supply is tighter now. I use 0.5 and test 0.2 and 1.0.
+
+The factor $\kappa$ is set at 1.33 so that the average model price from April 2027 to March 2028 equals the average of the price path. The path comes from futures prices in late November 2026, when the ban was already law, so the legislated case is the baseline and the other cases are measured from it. Savings $s$ have a marginal cost of $F_t[1+s/(\eta D_t)]$ up to 10\% of demand. Gas left in March 2028 is worth what it would cost to replace that summer, which $W$ takes from the 2028 price and the same elasticity.
+
+In summer 2027 the three LNG states run from 0.84 times the 2025 volume, which is what 2026 delivered, to 1.10 times. For the next winter they repeat the 0.90, 1.05 and 1.20 used above. Each run has 123 April states with 30 winters each, drawn from 40 historical October-to-March pairs. That makes a linear programme of about 193,000 variables, which I solve ten times with fresh draws. The spread across the ten runs is small and is reported with Table~\ref{tab:policy}.
+
+\section{Results}
+
+\subsection{How good is the demand model?}\label{sec:check}
+
+The fit is close ($R^2=0.98$), but the more useful test is out of sample. I left out 2023, 2024 and 2025 in turn and predicted each quarter of the missing year from its weather. The average error was 4.3\% (Appendix, Table~\ref{tab:app}). In the winter quarters the root mean square error was 65~TWh, and that is the error carried into every simulation. One heating degree day now adds 0.60~TWh to EU demand (standard error 0.08), against 0.65 before the crisis. Demand unrelated to weather is lower by about 1~TWh a day. For the first quarter of 2026 I had no degree-day data, so I compared actual consumption of 1,290~TWh with the model's whole range of outcomes. It falls at the 66th percentile, which is unremarkable.
+
+\subsection{Storage on 31 March 2027}
+
+In the central case storage ends March at a median of 26\%, with a 5th to 95th percentile range of 9--41\% (Table~\ref{tab:march}, Figure~\ref{fig:winter}). The ban costs 2.5 points of storage if half of the cargoes are recovered and 4.9 points if none are. That is enough to matter. The chance of ending below 20\% goes from about one in five to between three and four in ten. But the risk was there before. Without any ban, storage would still finish below 30\% more often than not.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_refill.pdf}
+\caption{The cheapest refill stops well short of the legal target. (a) Cost-minimising fill on 1 October 2027 against the stock on 31 March 2027, for all April states in ten runs. (b) Extra expected cost of a filling target against the chance that storage ends March 2028 below 15\%.}
+\label{fig:refill}
+\end{figure*}
+
+The weather is a bigger force. One standard deviation in first-quarter degree days moves the stock by 71~TWh, or 6.2 points, which is two and a half times the central effect of the ban. The difference between tight and ample LNG is larger still, at almost 11 points.
+
+It helps to turn the ban into something that households and firms can picture. The loss of 28 to 56~TWh is the same size as saving 2.3\% to 4.7\% of first-quarter gas demand. The regulation also lets the Commission suspend the ban for up to four weeks at a time in a declared emergency, though only for short-term contracts \citep[Article 13]{eu2026}. Four weeks of Russian LNG at the 2024 rate come to 17~TWh, or 1.5 points of storage. That is useful at the margin but no substitute for a stock.
+
+\subsection{The 2027 refill and the winter after}
+
+EU law asks for storage to be 90\% full at some point between 1 October and 1 December. Permitted deviations of up to 10 points, and a further 5 if the Commission agrees, can bring the requirement down to 75\% \citep{eu2025}. Left to minimise cost, the programme fills less than that. The average on 1 October is 66\%, ranging from 60\% when LNG is tight to 73\% when it is ample (Figure~\ref{fig:refill}a). Only 16\% of the April states lead to 75\% or more. Where storage starts also matters. Each extra point left on 31 March is worth almost 0.9 of a point on 1 October, so a mild February would pay off twice.
+
+\begin{table*}[t]
+\centering\small
+\caption{Refill and winter 2027/28 under different rules. Means of ten runs. Prices are averages for April 2027 to March 2028. Across runs the standard deviation is at most 0.4 points for the fill, \eur0.6/MWh for the price, 1.4 points for the risk and \eur0.16 billion for the cost.}
+\label{tab:policy}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+& Fill on & Mean price & LNG bought & March 2028 & Extra cost \\
+& 1 October (\%) & (\eur/MWh) & (TWh) & below 15\% & (\eur{} billion) \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Timetable of the ban, no filling target}} \\
+As legislated & 66.1 & 60.8 & 1,351 & 52\% & -- \\
+LNG ban delayed to April 2027 & 67.9 & 59.4 & 1,337 & 48\% & -- \\
+LNG ban only & 64.0 & 55.8 & 1,302 & 40\% & -- \\
+No phase-out & 65.5 & 51.2 & 1,321 & 29\% & -- \\
+As legislated, no Russian LNG recovered & 59.7 & 70.9 & 1,297 & 74\% & -- \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{As legislated, with a filling target for 1 October}} \\
+75\% & 75.7 & 66.6 & 1,385 & 27\% & 2.4 \\
+80\% & 79.6 & 69.2 & 1,403 & 19\% & 3.9 \\
+85\% & 83.2 & 71.7 & 1,420 & 14\% & 5.6 \\
+90\% & 86.1 & 73.6 & 1,434 & 11\% & 7.1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The low fill follows from the price path. Gas is expected to become cheaper through 2027 and cheaper again in 2028. A planner who trusts those prices has little reason to buy a large stock in summer and lets it run down by March 2028. If gas in 2028 were worth \eur55 instead of \eur39, the cheapest fill would rise to 71\% and the chance of a finish below 15\% would drop to 5\% (Table~\ref{tab:sens}).
+
+This is where the legal target earns its place. Moving from the cheapest plan to a 75\% target adds about \eur2.4 billion to expected cost and brings the chance of a very low finish down from 52\% to 27\%. The next steps cost more and buy less (Figure~\ref{fig:refill}b). With a 90\% target the average fill reaches only 86\%, because from a low April start the gas cannot all be bought and injected in time at any reasonable price.
+
+Under the legislated timetable the average price is \eur9.6/MWh higher than with no phase-out. About half of that comes from the LNG ban and half from the loss of the pipeline. Delaying the LNG ban to April 2027 would trim \eur1.4/MWh and leave about 2.3 points more in storage this spring.
+
+\begin{table*}[t]
+\centering\small
+\caption{Sensitivity. Panel A: chance of ending March 2027 below 20\%, with differences taken before rounding. Panel B: refill results from a single run with fewer draws, so the central row differs slightly from Table~\ref{tab:policy}. The price scale $\kappa$ is reset in every row of Panel B.}
+\label{tab:sens}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textit{Panel A} & Median (\%) & No ban & Ban, half & Difference & \\
+& & & recovered & & \\
+\midrule
+Central & 25.8 & 20\% & 28\% & 8 points & \\
+No price response of demand ($\delta=0$) & 20.3 & 39\% & 49\% & 10 points & \\
+Stronger price response ($\delta=10\%$) & 31.3 & 8\% & 13\% & 4 points & \\
+Degree days not adjusted for warming & 20.6 & 38\% & 48\% & 10 points & \\
+Demand forecast error halved & 25.8 & 17\% & 25\% & 8 points & \\
+Russian LNG from the monthly file & 26.6 & 20\% & 26\% & 5 points & \\
+\midrule
+\textit{Panel B} & Fill on & Price effect & \multicolumn{2}{c}{March 2028 below 15\%} & Cost of 75\% \\
+& 1 October (\%) & (\eur/MWh) & no target & 75\% target & (\eur{} billion) \\
+\midrule
+Central & 66.4 & 9.5 & 52\% & 29\% & 2.2 \\
+LNG supply elasticity 0.2 & 71.9 & 19.4 & 15\% & 4\% & 2.2 \\
+LNG supply elasticity 1.0 & 61.8 & 5.0 & 83\% & 60\% & 2.4 \\
+No Russian LNG recovered & 61.8 & 16.5 & 52\% & 21\% & 3.3 \\
+Gas in 2028 worth \eur55/MWh & 70.9 & 8.6 & 5\% & $<$1\% & 1.0 \\
+Saving elasticity 0.05 & 67.5 & 10.3 & 50\% & 29\% & 2.1 \\
+Saving elasticity 0.20 & 65.1 & 8.8 & 57\% & 32\% & 2.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+One result runs against expectations. Planning for the average winter instead of the full range of winters costs only about \eur6 million more. In the terms of \citet{birge1982}, the value of the stochastic solution is close to zero. \citet{fodstad2016} report the same for pipeline investment. The cost curves are smooth, so a cold winter and a mild one nearly cancel in the average. Uncertainty shows up in the tail of the storage distribution and hardly at all in expected cost. A planner who looks only at expected cost will not see a reason to insure.
+
+\subsection{What the results depend on}\label{sec:sens}
+
+Table~\ref{tab:sens} separates the firm results from the soft ones. The cheapest fill is fairly firm. It stays between 62\% and 72\% in every test, always short of 75\%, and the cost of a 75\% target stays between \eur1.0 and \eur3.3 billion. The price effect is soft and moves from \eur5 to \eur19/MWh as the supply elasticity goes from 1.0 to 0.2. The risk level in March 2028 is soft as well, though the target lowers it in every row.
+
+For this winter, the assumed price response of demand is what matters most. If consumers did not respond to today's prices at all, the chance of ending below 20\% would be about one in two. The ban's own contribution stays between 4 and 10 points throughout. Doubling the shortage cost to \eur1,000/MWh changes nothing, because the programme almost never lets a shortage happen in the second winter.
+
+\section{Discussion}\label{sec:discussion}
+
+\textbf{Availability.} At the level of the whole EU, the LNG ban is a manageable loss. It is smaller than a normal swing in the weather and can be offset by a saving far smaller than the one Germany made in 2022. This agrees with \citet{barner2025} and \citet{toth2027} that the phase-out is feasible. What my results add is that feasible is not the same as comfortable. Even without the ban, the EU enters 2027 with little in store.
+
+\textbf{Accessibility.} The EU is swapping one concentration for another. The United States supplied 26\% of EU LNG in 2021 \citep{eurostat2026c} and at least 42\% in January to October 2026 \citep{eurostat2026b}. A larger stock is a hedge whichever supplier fails, much as \citet{egging2016} found for LNG capacity.
+
+\textbf{Affordability.} My price effect of about 19\% is much larger than the 1--4\% in \citet{chyong2026} or the \eur0.3/MWh that \citet{toth2027} find for 2028. The reasons are worth spelling out. Those models spread the loss over the world market and, in the second case, look at a year with more LNG. Mine places the whole loss on a short-run European supply curve during a crisis. I would read my figure as an upper estimate for one difficult year and theirs as a guide to what follows.
+
+\textbf{Acceptability.} The model counts what the ban costs and is silent on why it exists. Keeping Russian LNG for one more quarter would add about 2.3 points to storage. It would also pay for a quarter of deliveries worth roughly \eur4 billion at the prices assumed here. Whether that trade is acceptable is a political judgement and a storage model cannot settle it. It can only say how large the two sides are.
+
+Three practical points follow. First, a modest and early saving campaign this winter would do as much for storage as postponing the ban. Second, the storage target should be treated as insurance and paid for as such. Falling prices give traders no reason to fill, so a target without a funding rule is likely to be missed or met at the last minute. The gain per euro is largest up to about 75--80\%, and above that flexibility makes sense. \citet{fernandez2023} reach a similar view from another direction, since their filling rule pays off mainly when the market is tight. Third, the origin of LNG has to be recorded properly. A ban that rests on proof of origin will be hard to monitor with statistics that leave almost a sixth of recent LNG without a stated source.
+
+\section{Limitations}
+
+The EU is treated as one tank with no internal bottlenecks. That hides the countries of central and south-eastern Europe, where \citet{toth2027} find the largest price increases. Time runs in quarters, so the model cannot see a single very cold week, when the speed of withdrawal matters as much as the volume. Both points mean that I probably understate the value of a high stock.
+
+Several inputs are judgements. The three LNG states, their equal weights and the recovery share $\lambda$ are my own, and readers who hold a different view can reweight the rows of Table~\ref{tab:march}. The volume of Russian LNG is that of 2024. The price path rests on two annual averages set in late November 2026, and the split into quarters is mine. The programme assumes that a cost-minimising planner buys the gas, whereas in reality many firms and governments do so with different aims. Finally, I assume that the bans are applied in full and on time.
+
+\section{Conclusion}
+
+The EU ends Russian LNG imports with its tanks a little over half full. I find that this raises the chance of a very low stock in spring by roughly 8 to 17 percentage points, on top of a risk that was already about one in five. Weather and the supply of LNG from elsewhere will decide more than the ban does. The larger choice comes in the summer. Prices alone would leave storage near 66\% in October 2027, just as the last Russian pipeline contracts end. A firm floor of 75\% would cost about \eur2.4 billion and nearly halve the risk of a very low stock in March 2028. Future work should split the single tank into regions, move from quarters to days, and test how the refill should be shared and paid for.
+
+\section*{Declarations}
+\noindent\textbf{Data and code.} The input series, model code and result files are supplied in the replication folder that accompanies this preprint. They reproduce every table and figure in about three minutes on two processor cores.
+
+\noindent\textbf{Views.} The views expressed are the author's own and do not represent those of any employer or institution.
+
+\begin{thebibliography}{99}
+\small\raggedright\interlinepenalty=10000
+
+\bibitem[Abdelkawy \textit{et~al.}(2026)]{abdelkawy2026}
+Abdelkawy, N.A., Al Shammre, A.S., Alshaikhmubarak, H., Al Fawzan, T.S. and Aljamaan, S.A. (2026) `Storage adequacy and LNG transition speed in Europe after the 2022 gas crisis', \textit{Energies}, 19(12), 2748. Available at: \url{https://doi.org/10.3390/en19122748}.
+
+\bibitem[Barner \textit{et~al.}(2025)]{barner2025}
+Barner, L., Holz, F., von Hirschhausen, C. and Kemfert, C. (2025) `Is Russian gas still needed in the European Union? Model-based analysis of long-term scenarios', \textit{Energy Strategy Reviews}, 58, 101646. Available at: \url{https://doi.org/10.1016/j.esr.2025.101646}.
+
+\bibitem[Birge(1982)]{birge1982}
+Birge, J.R. (1982) `The value of the stochastic solution in stochastic linear programs with fixed recourse', \textit{Mathematical Programming}, 24(1), pp. 314--325. Available at: \url{https://doi.org/10.1007/BF01585113}.
+
+\bibitem[Cherp and Jewell(2014)]{cherp2014}
+Cherp, A. and Jewell, J. (2014) `The concept of energy security: beyond the four As', \textit{Energy Policy}, 75, pp. 415--421. Available at: \url{https://doi.org/10.1016/j.enpol.2014.09.005}.
+
+\bibitem[Chyong and Schmidt(2026)]{chyong2026}
+Chyong, C.K. and Schmidt, H. (2026) `Stress-testing the EU energy system: modeling resilience without Russian gas', \textit{iScience}, 29(6), 115866. Available at: \url{https://doi.org/10.1016/j.isci.2026.115866}.
+
+\bibitem[Dantzig(1955)]{dantzig1955}
+Dantzig, G.B. (1955) `Linear programming under uncertainty', \textit{Management Science}, 1(3--4), pp. 197--206. Available at: \url{https://doi.org/10.1287/mnsc.1.3-4.197}.
+
+\bibitem[Egging and Holz(2016)]{egging2016}
+Egging, R. and Holz, F. (2016) `Risks in global natural gas markets: investment, hedging and trade', \textit{Energy Policy}, 94, pp. 468--479. Available at: \url{https://doi.org/10.1016/j.enpol.2016.02.016}.
+
+\bibitem[Emiliozzi, Ferriani and Gazzani(2025)]{emiliozzi2025}
+Emiliozzi, S., Ferriani, F. and Gazzani, A. (2025) `The European energy crisis and the consequences for the global natural gas market', \textit{The Energy Journal}, 46(1), pp. 119--145. Available at: \url{https://doi.org/10.1177/01956574241290640}.
+
+\bibitem[Fernández-Blanco \textit{et~al.}(2023)]{fernandez2023}
+Fernández-Blanco, R., Giaccaria, S., Costescu, A. and Bolado-Lavín, R. (2023) `Assessing the impact of storage obligations on the EU gas market: an uncertainty analysis', \textit{Energy Strategy Reviews}, 50, 101254. Available at: \url{https://doi.org/10.1016/j.esr.2023.101254}.
+
+\bibitem[Fodstad \textit{et~al.}(2016)]{fodstad2016}
+Fodstad, M., Egging, R., Midthun, K. and Tomasgard, A. (2016) `Stochastic modeling of natural gas infrastructure development in Europe under demand uncertainty', \textit{The Energy Journal}, 37(3\_suppl), pp. 5--32. Available at: \url{https://doi.org/10.5547/01956574.37.si3.mfod}.
+
+\bibitem[Kruyt \textit{et~al.}(2009)]{kruyt2009}
+Kruyt, B., van Vuuren, D.P., de Vries, H.J.M. and Groenenberg, H. (2009) `Indicators for energy security', \textit{Energy Policy}, 37(6), pp. 2166--2181. Available at: \url{https://doi.org/10.1016/j.enpol.2009.02.006}.
+
+\bibitem[Labandeira, Labeaga and López-Otero(2017)]{labandeira2017}
+Labandeira, X., Labeaga, J.M. and López-Otero, X. (2017) `A meta-analysis on the price elasticity of energy demand', \textit{Energy Policy}, 102, pp. 549--568. Available at: \url{https://doi.org/10.1016/j.enpol.2017.01.002}.
+
+\bibitem[Le Coq and Paltseva(2009)]{lecoq2009}
+Le Coq, C. and Paltseva, E. (2009) `Measuring the security of external energy supply in the European Union', \textit{Energy Policy}, 37(11), pp. 4474--4481. Available at: \url{https://doi.org/10.1016/j.enpol.2009.05.069}.
+
+\bibitem[Richter and Holz(2015)]{richter2015}
+Richter, P.M. and Holz, F. (2015) `All quiet on the eastern front? Disruption scenarios of Russian natural gas supply to Europe', \textit{Energy Policy}, 80, pp. 177--189. Available at: \url{https://doi.org/10.1016/j.enpol.2015.01.024}.
+
+\bibitem[Ruhnau \textit{et~al.}(2023)]{ruhnau2023}
+Ruhnau, O., Stiewe, C., Muessel, J. and Hirth, L. (2023) `Natural gas savings in Germany during the 2022 energy crisis', \textit{Nature Energy}, 8(6), pp. 621--628. Available at: \url{https://doi.org/10.1038/s41560-023-01260-5}.
+
+\bibitem[Takácsné Tóth, Kotek and Selei(2027)]{toth2027}
+Takácsné Tóth, B., Kotek, P. and Selei, A. (2027) `Can Europe afford to phase out Russian gas? How timing, global supply conditions, and demand shape wholesale gas prices', \textit{Energy Policy}, 221, 115689. Available at: \url{https://doi.org/10.1016/j.enpol.2026.115689}.
+
+\bibitem[Zhou \textit{et~al.}(2023)]{zhou2023}
+Zhou, C., Zhu, B., Davis, S.J., Liu, Z., Halff, A., Ben Arous, S., de Almeida Rodrigues, H. and Ciais, P. (2023) `Natural gas supply from Russia derived from daily pipeline flow data and potential solutions for filling a shortage of Russian supply in the European Union (EU)', \textit{Earth System Science Data}, 15(2), pp. 949--961. Available at: \url{https://doi.org/10.5194/essd-15-949-2023}.
+
+\end{thebibliography}
+
+\renewcommand{\refname}{Official data and legislation}
+\begin{thebibliography}{99}
+\small\raggedright\interlinepenalty=10000
+
+\bibitem[European Central Bank(2026)]{ecb2026}
+European Central Bank (2026) \textit{Eurosystem staff macroeconomic projections for the euro area, December 2026}. Available at: \url{https://www.ecb.europa.eu/press/projections/html/ecb.projections202612_eurosystemstaff~871a29237f.en.html} \accessed.
+
+\bibitem[European Union(2025)]{eu2025}
+European Union (2025) `Regulation (EU) 2025/1733 of the European Parliament and of the Council of 18 July 2025 amending Regulation (EU) 2017/1938 as regards the role of gas storage for securing gas supplies ahead of the winter season', \textit{Official Journal of the European Union}, L, 2025/1733, 10 September. Available at: \url{http://data.europa.eu/eli/reg/2025/1733/oj} \accessed.
+
+\bibitem[European Union(2026)]{eu2026}
+European Union (2026) `Regulation (EU) 2026/261 of the European Parliament and of the Council of 26 January 2026 on phasing out Russian natural gas imports and preparing the phase-out of Russian oil imports, improving monitoring of potential energy dependencies and amending Regulation (EU) 2017/1938', \textit{Official Journal of the European Union}, L, 2026/261, 2 February. Available at: \url{http://data.europa.eu/eli/reg/2026/261/oj} \accessed.
+
+\bibitem[Eurostat(2026a)]{eurostat2026a}
+Eurostat (2026a) \textit{Gas supply, transformation and consumption: monthly data} (nrg\_cb\_gasm) [Dataset]. Available at: \url{https://doi.org/10.2908/NRG_CB_GASM} \accessed.
+
+\bibitem[Eurostat(2026b)]{eurostat2026b}
+Eurostat (2026b) \textit{Natural gas imports: monthly data} (nrg\_ti\_gasm) [Dataset]. Available at: \url{https://doi.org/10.2908/NRG_TI_GASM} \accessed.
+
+\bibitem[Eurostat(2026c)]{eurostat2026c}
+Eurostat (2026c) \textit{Natural gas imports: annual data} (nrg\_ti\_gas) [Dataset]. Available at: \url{https://doi.org/10.2908/NRG_TI_GAS} \accessed.
+
+\bibitem[Eurostat(2026d)]{eurostat2026d}
+Eurostat (2026d) \textit{Cooling and heating degree days by country: monthly data} (nrg\_chdd\_m) [Dataset]. Available at: \url{https://doi.org/10.2908/NRG_CHDD_M} \accessed.
+
+\bibitem[Gas Infrastructure Europe(2026)]{gie2026}
+Gas Infrastructure Europe (2026) \textit{Aggregated Gas Storage Inventory (AGSI): historical data for the EU} [Dataset]. Available at: \url{https://agsi.gie.eu/data-overview/eu} \accessed.
+
+\bibitem[International Monetary Fund(2026)]{imf2026}
+International Monetary Fund (2026) \textit{Global price of natural gas, EU} (PNGASEUUSDA) [Dataset]. Federal Reserve Bank of St. Louis. Available at: \url{https://fred.stlouisfed.org/series/PNGASEUUSDA} \accessed.
+
+\end{thebibliography}
+
+\normalsize
+\section*{Appendix: the demand model}
+
+The largest miss in Table~\ref{tab:app} is the fourth quarter of 2023, when the model expected 11\% more demand than there was. The model has no explanation for it, so the error stays in the simulations. Residuals are correlated from month to month, which is why the standard errors are adjusted and why the forecast error is measured on whole quarters.
+
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\begin{table}[h!]
+\centering\small
+\caption{Top: estimates of equation (\ref{eq:demand}), dependent variable daily gas use in TWh, 114 months, $R^2=0.976$, standard errors robust to heteroskedasticity and autocorrelation (three lags). Bottom: quarterly forecasts for each year when that year is left out of the estimation.}
+\label{tab:app}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}[t]{@{}lcc@{}}
+\toprule
+& Estimate & Std.\ error \\
+\midrule
+Degree days, $\beta_0$ & 0.650 & 0.069 \\
+Change after crisis, $\beta_1$ & $-0.048$ & 0.028 \\
+Level after crisis, $\gamma$ & $-0.986$ & 0.195 \\
+Month intercepts, $\mu_k$ & \multicolumn{2}{c}{4.69 (Apr) to 7.13 (Jul)} \\
+Slope now, $\beta_0+\beta_1$ & 0.602 & 0.081 \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{tabular}[t]{@{}lrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Actual, TWh (forecast error)} \\
+& \multicolumn{1}{c}{2023} & \multicolumn{1}{c}{2024} & \multicolumn{1}{c}{2025} \\
+\midrule
+Q1 & 1,212 (3.7\%) & 1,188 (2.5\%) & 1,282 ($-6.3\%$) \\
+Q2 & 697 ($-2.4\%$) & 658 ($-3.2\%$) & 645 (3.9\%) \\
+Q3 & 600 ($-4.9\%$) & 597 ($-1.8\%$) & 584 (4.9\%) \\
+Q4 & 1,026 (10.9\%) & 1,112 ($-2.0\%$) & 1,134 ($-4.7\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
