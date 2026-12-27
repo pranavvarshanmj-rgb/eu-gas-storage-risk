@@ -65,5 +65,3 @@ To rebuild the paper, run `pdflatex winter_without_yamal.tex` twice in the main 
 The EU is one storage tank with no internal bottlenecks, and time runs in quarters. The LNG states, their equal weights and the share of cargoes recovered are assumptions. The price effect depends heavily on how fast LNG supply responds. The paper has not been peer reviewed.
 
 Data: Eurostat; Gas Infrastructure Europe (AGSI); European Central Bank; International Monetary Fund.
-
-AI assistance (Claude) was used for the literature search, data collection, code and drafting.
